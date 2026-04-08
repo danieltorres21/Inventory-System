@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Logistics Inventory System</title>
+
+<style>
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial;
+    background: #f1f5f9;
+}
+
+/* TOP BAR */
+.topbar {
+    background: #0f172a;
+    color: white;
+    padding: 15px;
+    font-size: 20px;
+}
+
+/* MAIN */
+.container {
+    padding: 20px;
+    padding-bottom: 80px; /* space for footer */
+}
+
+/* QUICK INPUT */
+.quick-box {
+    background: white;
+    padding: 15px;
+    border-radius: 10px;
+    display: flex;
+    gap: 10px;
+    box-shadow: 0 5px 10px rgba(0,0,0,0.05);
+    flex-wrap: wrap;
+}
+
+.quick-box input, select {
+    padding: 10px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.quick-box button {
+    background: #22c55e;
+    border: none;
+    color: white;
+    padding: 10px 15px;
+    cursor: pointer;
+    border-radius: 6px;
+}
+
+/* STATS */
+.stats {
+    margin-top: 20px;
+    display: flex;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.card {
+    flex: 1;
+    min-width: 150px;
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    margin-top: 20px;
+    background: white;
+    border-collapse: collapse;
+}
+
+th {
+    background: #1e293b;
+    color: white;
+}
+
+th, td {
+    padding: 10px;
+}
+
+tr:nth-child(even) {
+    background: #f8fafc;
+}
+
+.status {
+    padding: 5px 10px;
+    border-radius: 5px;
+    color: white;
+    font-size: 12px;
+}
+
+.in { background: #3b82f6; }
+.out { background: #f59e0b; }
+.delivered { background: #22c55e; }
+
+button {
+    padding: 5px 8px;
+    border: none;
+    cursor: pointer;
+    border-radius: 4px;
+}
+
+.delete {
+    background: red;
+    color: white;
+}
+
+/* FOOTER */
+.footer {
+    text-align: center;
+    padding: 15px;
+    background: #0f172a;
+    color: #cbd5f5;
+    position: fixed;
+    bottom: 0;
+    width: 100%;
+    font-size: 14px;
+}
+</style>
+
+</head>
+
+<body>
+
+<div class="topbar">Logistics Inventory System</div>
+
+<div class="container">
+
+<!-- QUICK ENTRY -->
+<div class="quick-box">
+    <input type="text" id="track" placeholder="Tracking #" autofocus>
+    <input type="text" id="name" placeholder="Item Name">
+    <select id="status">
+        <option value="In">In Warehouse</option>
+        <option value="Out">Out for Delivery</option>
+        <option value="Delivered">Delivered</option>
+    </select>
+    <button onclick="addItem()">Add</button>
+</div>
+
+<!-- STATS -->
+<div class="stats">
+    <div class="card">
+        <h3>Total</h3>
+        <p id="total">0</p>
+    </div>
+    <div class="card">
+        <h3>Delivered</h3>
+        <p id="deliveredCount">0</p>
+    </div>
+</div>
+
+<!-- TABLE -->
+<table>
+<thead>
+<tr>
+    <th>Tracking #</th>
+    <th>Item</th>
+    <th>Status</th>
+    <th>Action</th>
+</tr>
+</thead>
+<tbody id="table"></tbody>
+</table>
+
+</div>
+
+<!-- FOOTER -->
+<footer class="footer">
+    🚀 Built with passion by <strong>John Daniel Torres</strong> | Inventory Logistics System © 2025
+</footer>
+
+<script>
+let data = JSON.parse(localStorage.getItem("logistics")) || [];
+
+// AUTO FOCUS
+document.getElementById("track").focus();
+
+// ADD ITEM
+function addItem() {
+    let track = document.getElementById("track").value;
+    let name = document.getElementById("name").value;
+    let status = document.getElementById("status").value;
+
+    if (!track || !name) return alert("Fill required fields");
+
+    data.push({ track, name, status });
+    localStorage.setItem("logistics", JSON.stringify(data));
+
+    clearInputs();
+    render();
+}
+
+// CLEAR INPUTS
+function clearInputs() {
+    document.getElementById("track").value = "";
+    document.getElementById("name").value = "";
+    document.getElementById("track").focus();
+}
+
+// RENDER TABLE
+function render() {
+    let table = document.getElementById("table");
+    table.innerHTML = "";
+
+    let delivered = 0;
+
+    data.forEach((item, i) => {
+        if (item.status === "Delivered") delivered++;
+
+        let statusClass = item.status.toLowerCase();
+
+        table.innerHTML += `
+        <tr>
+            <td>${item.track}</td>
+            <td>${item.name}</td>
+            <td><span class="status ${statusClass}">${item.status}</span></td>
+            <td>
+                <button onclick="changeStatus(${i})">Next</button>
+                <button class="delete" onclick="del(${i})">X</button>
+            </td>
+        </tr>`;
+    });
+
+    document.getElementById("total").innerText = data.length;
+    document.getElementById("deliveredCount").innerText = delivered;
+}
+
+// CHANGE STATUS
+function changeStatus(i) {
+    let s = data[i].status;
+
+    if (s === "In") data[i].status = "Out";
+    else if (s === "Out") data[i].status = "Delivered";
+
+    localStorage.setItem("logistics", JSON.stringify(data));
+    render();
+}
+
+// DELETE
+function del(i) {
+    data.splice(i, 1);
+    localStorage.setItem("logistics", JSON.stringify(data));
+    render();
+}
+
+// INITIAL LOAD
+render();
+</script>
+
+</body>
+</html>
